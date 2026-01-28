@@ -30,6 +30,10 @@ class PriceFetcher:
                 info.get("price", 0)
             )
             
+            # Get market cap in billions
+            market_cap_raw = info.get("marketCap", 0) or 0
+            market_cap_billions = market_cap_raw / 1_000_000_000 if market_cap_raw else 0
+            
             return PriceData(
                 symbol=symbol.upper(),
                 current_price=float(current_price),
@@ -37,6 +41,8 @@ class PriceFetcher:
                 day_high=float(info.get("dayHigh", 0)),
                 day_low=float(info.get("dayLow", 0)),
                 volume=int(info.get("volume", 0)),
+                sector=info.get("sector", "") or "",
+                market_cap=market_cap_billions,
             )
         except Exception as e:
             print(f"Error fetching price for {symbol}: {e}")

@@ -6,6 +6,7 @@ from typing import Optional
 
 from .alerts import AlertManager
 from .models import AlertType
+from .monitor import run_monitor
 from .portfolio import Portfolio
 from .price_fetcher import PriceFetcher
 
@@ -174,6 +175,11 @@ def cmd_alert_reset(args, alert_manager: AlertManager) -> None:
         print(f"Alert #{args.index} not found")
 
 
+def cmd_monitor(args, portfolio: Portfolio, alert_manager: AlertManager, fetcher: PriceFetcher) -> None:
+    """Start continuous monitoring of portfolio and alerts."""
+    run_monitor(portfolio, alert_manager, fetcher, args.interval)
+
+
 def create_parser() -> argparse.ArgumentParser:
     """Create the argument parser."""
     parser = argparse.ArgumentParser(
@@ -225,6 +231,15 @@ def create_parser() -> argparse.ArgumentParser:
     alert_reset = alert_subparsers.add_parser("reset", help="Reset a triggered alert")
     alert_reset.add_argument("index", type=int, help="Alert index")
     
+    # Monitor command
+    monitor_parser = subparsers.add_parser("monitor", help="Continuously monitor portfolio and alerts")
+    monitor_parser.add_argument(
+        "--interval",
+        type=int,
+        default=10,
+        help="Refresh interval in seconds (default: 10)"
+    )
+    
     return parser
 
 
@@ -265,6 +280,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             cmd_alert_check(args, alert_manager, fetcher, portfolio)
         elif args.alert_command == "reset":
             cmd_alert_reset(args, alert_manager)
+    elif args.command == "monitor":
+        cmd_monitor(args, portfolio, alert_manager, fetcher)
     
     return 0
 

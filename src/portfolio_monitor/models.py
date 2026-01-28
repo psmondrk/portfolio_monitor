@@ -47,6 +47,8 @@ class PriceData:
     day_high: float
     day_low: float
     volume: int
+    sector: str = ""
+    market_cap: float = 0  # in billions
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
     
     @property
